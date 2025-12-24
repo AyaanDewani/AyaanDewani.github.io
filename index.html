@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayaan A Dewani</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #ffffff;
+            --text: #0a0a0a;
+            --accent: #3b82f6;
+            --muted: #737373;
+            --card: #ffffff;
+            --border: #3b82f6;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            cursor: default;
+        }
+
+        /* Custom cursor follower */
+        .cursor {
+            width: 20px;
+            height: 20px;
+            border: 1px solid var(--accent);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s ease, width 0.2s, height 0.2s;
+            z-index: 9999;
+            opacity: 0.6;
+        }
+
+        .cursor.hover {
+            width: 40px;
+            height: 40px;
+            opacity: 0.3;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1.5rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            /* background: rgba(10, 10, 10, 0.8); */
+            background: #ffffff;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            text-decoration: none;  
+            color: var(--text);     
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 1rem;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--accent);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--text);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Sections */
+        section {
+            min-height: auto;
+            padding: 5rem 3rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Hero */
+        #hero {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        .hero-content h1 {
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 700;
+            letter-spacing: -3px;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-content h1 span {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(40px);
+            animation: fadeUp 0.8s forwards;
+        }
+
+        .hero-content h1 span:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+
+        .hero-content h1 span:nth-child(3) {
+            animation-delay: 0.2s;
+            color: var(--accent);
+        }
+
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: var(--muted);
+            max-width: 500px;
+            opacity: 0;
+            animation: fadeUp 0.8s 0.4s forwards;
+        }
+
+        .hero-links {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 2rem;
+            opacity: 0;
+            animation: fadeUp 0.8s 0.6s forwards;
+        }
+
+        .hero-links a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: color 0.3s;
+        }
+
+        .hero-links a:hover {
+            color: var(--accent);
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 3rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--muted);
+            font-size: 0.75rem;
+            opacity: 0;
+            animation: fadeUp 0.8s 1s forwards;
+        }
+
+        .scroll-indicator .line {
+            width: 1px;
+            height: 40px;
+            background: linear-gradient(to bottom, var(--accent), transparent);
+            animation: scrollPulse 2s infinite;
+        }
+
+        @keyframes scrollPulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* Section headers */
+        .section-header {
+            margin-bottom: 4rem;
+        }
+
+        .section-header h2 {
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .section-header p {
+            font-size: 2rem;
+            font-weight: 600;
+            letter-spacing: -1px;
+        }
+
+        /* Experience cards */
+        .experience-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .exp-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            transition: transform 0.3s, border-color 0.3s;
+            cursor: pointer;
+        }
+
+        .exp-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+        }
+
+        .exp-card .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .exp-card h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .exp-card .company {
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+
+        .exp-card .date {
+            color: var(--muted);
+            font-size: 0.8rem;
+        }
+
+        .exp-card .description {
+            color: var(--muted);
+            font-size: 1rem;
+            display: none;
+        }
+
+        .exp-card.expanded .description {
+            display: block;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .exp-card .expand-hint {
+            color: var(--muted);
+            font-size: 0.75rem;
+            margin-top: 1rem;
+            opacity: 0.5;
+        }
+
+        .exp-card.expanded .expand-hint {
+            display: none;
+        }
+
+        /* Education */
+        .education-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .edu-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            transition: border-color 0.3s;
+        }
+
+        .edu-card:hover {
+            border-color: var(--accent);
+        }
+
+        .edu-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+        }
+
+        .edu-card h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .edu-card .degree {
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+
+        .edu-card .date {
+            color: var(--muted);
+            font-size: 0.8rem;
+        }
+
+        .edu-details {
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .edu-details .highlight {
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        .coursework {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .coursework span {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid var(--border);
+            padding: 0.35rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            color: var(--muted);
+            transition: all 0.3s;
+        }
+
+        .coursework span:hover {
+            border-color: var(--accent);
+            color: var(--text);
+        }
+
+        /* Projects */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .project-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .project-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--accent);
+            transform: scaleX(0);
+            transition: transform 0.3s;
+        }
+
+        .project-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .project-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .project-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .project-card .tech {
+            color: var(--accent);
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .project-card p {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        /* Skills */
+        .skills-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .skill-tag {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+            cursor: default;
+        }
+
+        .skill-tag:hover {
+            border-color: var(--accent);
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        /* Contact */
+        #contact {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .contact-content {
+            text-align: center;
+        }
+
+        .contact-content h2 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 700;
+            letter-spacing: -2px;
+            margin-bottom: 1.5rem;
+        }
+
+        .contact-content p {
+            color: var(--muted);
+            margin-bottom: 2rem;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .contact-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+        }
+
+        .contact-links a {
+            color: var(--text);
+            text-decoration: none;
+            padding: 0.75rem 1.5rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .contact-links a:hover {
+            border-color: var(--accent);
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        /* Footer */
+        footer {
+            padding: 2rem 3rem;
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border);
+        }
+
+        /* Reveal animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            nav {
+                padding: 1rem 1.5rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            section {
+                padding: 6rem 1.5rem;
+            }
+
+            .cursor {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="cursor"></div>
+
+    <nav>
+        <a href="#hero" class="logo">AD</a>
+        <ul class="nav-links">
+            <li><a href="#about">About</a></li>
+            <li><a href="#education">Education</a></li>
+            <li><a href="#experience">Experience</a></li>
+            <li><a href="#projects">Projects</a></li>
+            <li><a href="#skills">Skills</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <section id="hero">
+        <div class="hero-content">
+            <h1>
+                <span>Ayaan</span><br>
+                <span>A.</span> <span>Dewani</span>
+            </h1>
+            <p class="hero-subtitle">
+                CS student at Boston University. Recipient of the Full-Ride Khanna Scholarship. Building systems that scale, from GPU kernels to distributed consensus.
+            </p>
+            <div class="hero-links">
+                <a href="mailto:ayaand@bu.edu">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                        <polyline points="22,6 12,13 2,6"></polyline>
+                    </svg>
+                    Email
+                </a>
+                <a href="https://www.linkedin.com/in/ayaan-dewani/" target="_blank">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+                        <rect x="2" y="9" width="4" height="12"></rect>
+                        <circle cx="4" cy="4" r="2"></circle>
+                    </svg>
+                    LinkedIn
+                </a>
+                <a href="https://github.com/AyaanDewani" target="_blank">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+                    </svg>
+                    GitHub
+                </a>
+                <a href="https://drive.google.com/file/d/17kXLYEeJTYLVBYnIusxgYooAQYwV3LPD/view?usp=sharing" target="_blank">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                Resume
+            </a>
+            </div>
+        </div>
+        <div class="scroll-indicator">
+            <span>scroll</span>
+            <div class="line"></div>
+        </div>
+    </section>
+
+    <section id="about">
+        <div class="section-header reveal">
+            <h2>01 - About</h2>
+            <p>Building at the intersection of systems and intelligence</p>
+        </div>
+        <div class="reveal" style="max-width: 600px;">
+            <p style="color: var(--muted); margin-bottom: 1.5rem;">
+                I'm a Computer Science student at Boston University with a minor in Economics, passionate about High-Performance Computing, Systems and AI research, and Distributed Systems.
+            </p>
+            <p style="color: var(--muted);">
+                Currently exploring how to make systems faster, smarter, and more reliable-from optimizing CUDA kernels to building consensus algorithms.
+            </p>
+        </div>
+    </section>
+
+    <section id="education">
+    <div class="section-header reveal">
+        <h2>02 - Education</h2>
+        <p>Where I'm learning</p>
+    </div>
+    <div class="education-grid">
+        <div class="edu-card reveal">
+            <div class="edu-top">
+                <div>
+                    <h3>Boston University</h3>
+                    <div class="degree">B.A. Computer Science, Minor in Economics</div>
+                </div>
+                <div class="date">Expected May 2027</div>
+            </div>
+            <div class="edu-details">
+                <span class="highlight">Khanna Scholar</span> · <span class="highlight">GPA: 3.88</span>
+            </div>
+            <div class="coursework">
+                <span>Programming Parallel Processors and Heterogenous Systems (Grad)</span>
+                <span>Operating Systems (Grad)</span>
+                <span>Machine Learning</span>
+                <span>Distributed Systems</span>
+                <span>Algorithms</span>
+                <span>Data Structures</span>
+            </div>
+        </div>
+
+        <div class="edu-card reveal">
+            <div class="edu-top">
+                <div>
+                    <h3>National University of Singapore</h3>
+                    <div class="degree">Exchange Semester</div>
+                </div>
+                <div class="date">Spring 2026</div>
+            </div>
+            <div class="edu-details">
+                Study abroad program
+            </div>
+            <div class="coursework">
+                <span>Parallel Computing</span>
+                <span>Multicore Architectures</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+    <section id="experience">
+        <div class="section-header reveal">
+            <h2>03 - Experience</h2>
+            <!-- <p>Where I've been building</p> -->
+        </div>
+        <div class="experience-grid">
+            <div class="exp-card reveal">
+                <div class="top">
+                    <div>
+                        <h3>Undergraduate Research Assistant</h3>
+                        <div class="company">Systems Group - Boston University</div>
+                    </div>
+                    <div class="date">Sep 2025 – Present</div>
+                </div>
+                <p class="description">
+                    Engineering unified load generators for memcached with dynamic workload adjustment, reducing experiment iteration time by 30% through file-based IPC.
+                </p>
+                <div class="expand-hint">Click to expand</div>
+            </div>
+
+            <div class="exp-card reveal">
+                <div class="top">
+                    <div>
+                        <h3>Software Engineer Intern</h3>
+                        <div class="company">DCB Bank - Mumbai, India</div>
+                    </div>
+                    <div class="date">May – Aug 2025</div>
+                </div>
+                <p class="description">
+                    Accelerated financial simulations 3× by optimizing CUDA kernels. Improved GPU utilization 20% through warp divergence analysis and thread-block optimization.
+                </p>
+                <div class="expand-hint">Click to expand</div>
+            </div>
+
+            <div class="exp-card reveal">
+                <div class="top">
+                    <div>
+                        <h3>AI Research Assistant</h3>
+                        <div class="company">H2X Lab - Boston University</div>
+                    </div>
+                    <div class="date">Oct 2024 – May 2025</div>
+                </div>
+                <p class="description">
+                    Developed autonomous driving simulations with CARLA and PyTorch. Designed LLM-based feedback systems achieving 55% performance improvement in multimodal inference.
+                </p>
+                <div class="expand-hint">Click to expand</div>
+            </div>
+
+            <div class="exp-card reveal">
+                <div class="top">
+                    <div>
+                        <h3>Undergraduate Research Assistant</h3>
+                        <div class="company">Platform Governance Lab - Boston University</div>
+                    </div>
+                    <div class="date">Oct 2024 – May 2025</div>
+                </div>
+                <p class="description">
+                    Built interactive AI-driven marketplace using React.js and Empirica. Processed large-scale data with Hadoop for research insights.
+                </p>
+                <div class="expand-hint">Click to expand</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="projects">
+        <div class="section-header reveal">
+            <h2>04 - Projects</h2>
+            <p>Things I've built</p>
+        </div>
+        <div class="projects-grid">
+            <div class="project-card reveal">
+                <h3>Raft Consensus</h3>
+                <div class="tech">Go</div>
+                <p>Distributed consensus algorithm with leader election, log replication, and snapshot-based compaction. Handles 10,000+ events with full concurrency safety.</p>
+            </div>
+
+            <div class="project-card reveal">
+                <h3>Virtual Machine</h3>
+                <div class="tech">C, Assembly</div>
+                <p>Stack-based VM executing custom assembly with 1,000+ instructions, multi-threading, piping, and PThreads support.</p>
+            </div>
+
+            <div class="project-card reveal">
+                <h3>Note-it</h3>
+                <div class="tech">React, Express, MongoDB</div>
+                <p>Full-stack note-taking app with AI integration, personalized writing adaptation, and real-time collaborative workspaces.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="skills">
+        <div class="section-header reveal">
+            <h2>05 - Skills</h2>
+            <p>Technologies I work with</p>
+        </div>
+        <div class="skills-container reveal">
+            <span class="skill-tag">C</span>
+            <span class="skill-tag">C++</span>
+            <span class="skill-tag">Python</span>
+            <span class="skill-tag">Go</span>
+            <span class="skill-tag">Java</span>
+            <span class="skill-tag">CUDA C</span>
+            <span class="skill-tag">PyTorch</span>
+            <span class="skill-tag">TensorFlow</span>
+            <span class="skill-tag">Triton</span>
+            <span class="skill-tag">Assembly</span>
+            <span class="skill-tag">HPC</span>
+            <span class="skill-tag">JavaScript</span>
+            <span class="skill-tag">React</span>
+            <span class="skill-tag">Node.js</span>
+            <span class="skill-tag">Redis</span>
+            <span class="skill-tag">MongoDB</span>
+            <span class="skill-tag">SQL</span>
+            <span class="skill-tag">CI/CD</span>
+        </div>
+    </section>
+
+    <section id="contact">
+        <div class="contact-content reveal">
+            <h2>Let's connect</h2>
+            <p>I'm always open to discussing new opportunities, research collaborations, or interesting problems.</p>
+            <div class="contact-links">
+                <a href="mailto:ayaand@bu.edu">Send an email</a>
+                <a href="https://www.linkedin.com/in/ayaan-dewani/" target="_blank">LinkedIn</a>
+                <a href="https://github.com/AyaanDewani" target="_blank">GitHub</a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p> Ayaan A Dewani · 2025</p>
+    </footer>
+
+    <script>
+        // Custom cursor
+        const cursor = document.querySelector('.cursor');
+        
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        document.querySelectorAll('a, .exp-card, .project-card, .skill-tag').forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+        });
+
+        // Reveal on scroll
+        const reveals = document.querySelectorAll('.reveal');
+        
+        const revealOnScroll = () => {
+            reveals.forEach(el => {
+                const windowHeight = window.innerHeight;
+                const elementTop = el.getBoundingClientRect().top;
+                const revealPoint = 150;
+
+                if (elementTop < windowHeight - revealPoint) {
+                    el.classList.add('visible');
+                }
+            });
+        };
+
+        window.addEventListener('scroll', revealOnScroll);
+        revealOnScroll();
+
+        // Expandable experience cards
+        document.querySelectorAll('.exp-card').forEach(card => {
+            card.addEventListener('click', () => {
+                card.classList.toggle('expanded');
+            });
+        });
+
+        // Smooth scroll for nav links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        // Hide scroll indicator on scroll
+        const scrollIndicator = document.querySelector('.scroll-indicator');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 100) {
+                scrollIndicator.style.opacity = '0';
+            } else {
+                scrollIndicator.style.opacity = '1';
+            }
+        });
+    </script>
+</body>
+</html>
